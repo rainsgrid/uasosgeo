@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi UAS Oseanografi Geologi 2026</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+        .container { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 850px; padding: 40px; box-sizing: border-box; }
+        .header-title { text-align: center; color: #0d6efd; font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .header-subtitle { text-align: center; color: #6c757d; font-size: 14px; margin-bottom: 30px; }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .btn-outline { background-color: transparent; border: 1px solid #0d6efd; color: #0d6efd; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 13px; text-align: left; font-weight: 500; transition: 0.2s; height: 100%; display: flex; align-items: center; }
+        .btn-outline:hover { background-color: #f0f7ff; }
+        .btn-solid { background-color: #0d6efd; color: white; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; text-align: center; transition: 0.2s; }
+        .btn-solid:hover { background-color: #0b5ed7; }
+        .btn-prev { background-color: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-green { background-color: #198754 !important; width: auto !important; padding: 12px 24px; display: block; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .category-title { color: #0d6efd; font-size: 18px; font-weight: bold; margin: 0; max-width: 70%; }
+        .question-counter { color: #6c757d; font-size: 14px; font-weight: 500; }
+        .progress-bar-container { width: 100%; background-color: #e9ecef; height: 6px; border-radius: 3px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #0d6efd; width: 0%; transition: width 0.3s ease; }
+        .question-box { background-color: #f0f7ff; border: 1px solid #cce3fd; border-radius: 8px; padding: 25px; font-size: 17px; margin-bottom: 20px; text-align: left; font-weight: 500; line-height: 1.6;}
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .option-item { display: flex; align-items: flex-start; padding: 12px 15px; border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; transition: 0.2s; line-height: 1.4; }
+        .option-item:hover { background-color: #f8f9fa; }
+        .option-item input { margin-right: 15px; margin-top: 3px; transform: scale(1.2); flex-shrink: 0; pointer-events: none; }
+        .option-item.selected { border-color: #0d6efd; background-color: #f0f7ff; font-weight: 600; }
+        .essay-input { width: 100%; height: 150px; padding: 15px; border: 1px solid #ced4da; border-radius: 6px; font-family: inherit; font-size: 15px; box-sizing: border-box; resize: vertical; margin-bottom: 20px; line-height: 1.5; }
+        .quiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; }
+        .review-card { border: 1px solid #cce3fd; border-radius: 8px; padding: 20px; margin-bottom: 15px; background-color: #f8fbfd; text-align: left;}
+        .wrong-pg { border-color: #f8d7da; background-color: #fff5f5; }
+        .ans-user { padding: 10px; border-radius: 4px; font-size: 14px; margin-top: 5px; background: white; border: 1px solid #eee; }
+        .ans-ref { background-color: #e8f4fd; padding: 10px; border-radius: 4px; font-size: 14px; color: #084298; margin-top: 5px; }
+        .review-badge { background-color: #e9ecef; color: #495057; font-size: 11px; padding: 3px 8px; border-radius: 4px; float: right; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home-screen">
+    <div class="header-title">SIMULASI UAS OS2204</div>
+    <div class="header-subtitle">Oseanografi Geologi - FITB ITB</div>
+    <div class="grid-menu" id="menu-container"></div>
+    <button class="btn-solid" style="width: 100%; margin-top: 10px;" onclick="startQuiz('Semua Topik')">Mulai Semua Topik</button>
+</div>
+
+<div class="container" id="quiz-screen" style="display: none;">
+    <div class="quiz-header">
+        <h2 class="category-title" id="current-category-text">Kategori</h2>
+        <div class="question-counter" id="question-counter">Soal 1 / 20</div>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="question-box" id="question-text">...</div>
+    <div id="answer-container"></div>
+    <div class="quiz-footer">
+        <button class="btn-prev" id="btn-prev" onclick="prevQuestion()">Sebelumnya</button>
+        <button class="btn-solid btn-green" id="btn-lihat-hasil" onclick="showResults()">Lihat Hasil Akhir</button>
+        <button class="btn-solid" id="btn-next" style="width: auto; padding: 12px 24px;" onclick="nextQuestion()">Selanjutnya</button>
+    </div>
+</div>
+
+<div class="container" id="result-screen" style="display: none;">
+    <div class="header-title" style="font-size: 24px;">Hasil Evaluasi UAS Simulasi</div>
+    <div class="score-card" style="border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <div style="display:flex; justify-content: space-between; margin-bottom: 10px;"><span>Topik Kategori:</span><span id="score-category-name" style="font-weight:bold;">...</span></div>
+        <div style="display:flex; justify-content: space-between; font-weight: bold; color: #198754; font-size: 22px;"><span>Skor Objektif PG:</span><span id="score-text-total">0/0</span></div>
+        <p style="font-size: 12px; color: #6c757d; margin: 10px 0 0 0;">*Catatan: Jawaban tipe ESSAY membutuhkan koreksi mandiri/manual berdasarkan Kunci Referensi Pola Makna di lembar review bawah.</p>
+    </div>
+    <div id="review-container"></div>
+    <button class="btn-solid" onclick="location.reload()" style="width: 100%; margin-top: 20px;">Kembali ke Menu Utama</button>
+</div>
+
+<script>
+const databaseSoal = [
+    // ==========================================
+    // --- KATEGORI 1: GEOMORFOLOGI DASAR LAUT ---
+    // ==========================================
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Apakah komponen utama yang membentuk sistem tepi benua (continental margin)?", pilihan: ["A. Dataran abisal, guyot, dan trench", "B. Continental shelf, continental slope, dan continental rise", "C. Mid Ocean Ridge, seamount, dan atol", "D. Busur gunung api, cekungan busur depan, dan zona subduksi"], kunci_jawaban: "B. Continental shelf, continental slope, dan continental rise" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Manakah pernyataan yang paling tepat mengenai karakteristik tepi benua yang pasif (passive continental margin)?", pilihan: ["A. Berada di sekitar zona subduksi aktif", "B. Pertemuan lempeng tektonik yang relatif stabil dan tidak memiliki aktivitas seismik tinggi", "C. Didominasi oleh parit laut yang sangat dalam", "D. Terbentuk akibat tumbukan dua lempeng benua"], kunci_jawaban: "B. Pertemuan lempeng tektonik yang relatif stabil dan tidak memiliki aktivitas seismik tinggi" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Gradien kemiringan rata-rata dari dataran abisal (abyssal plain) yang dikenal sangat datar adalah...", pilihan: ["A. Kurang dari 0.01%", "B. Sekitar 1% hingga 5%", "C. Lebih besar dari 10%", "D. Antara 0.5% dan 2%"], kunci_jawaban: "A. Kurang dari 0.01%" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Rantai pegunungan bawah laut tempat terbentuknya kerak samudera baru akibat proses divergensi tektonik disebut...", pilihan: ["A. Submarine Canyon", "B. Mid Ocean Ridge (MOR)", "C. Accretionary Wedge", "D. Forearc Basin"], kunci_jawaban: "B. Mid Ocean Ridge (MOR)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Apakah perbedaan mendasar antara rangkaian pegunungan di MOR dengan pegunungan lipatan di daratan?", pilihan: ["A. MOR disusun oleh batuan granitik yang terlipat kuat", "B. MOR disusun oleh batuan beku basaltik hasil pembekuan magma muda", "C. Pegunungan daratan tidak memiliki sedimen sama sekali", "D. MOR terbentuk sepenuhnya dari akumulasi sedimen terigen"], kunci_jawaban: "B. MOR disusun oleh batuan beku basaltik hasil pembekuan magma muda" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Depresi topografi bawah laut yang panjang, sempit, dan memiliki kedalaman sangat ekstrem (>6000 meter) diklasifikasikan sebagai...", pilihan: ["A. Trough", "B. Canyon", "C. Trench (Palung Laut)", "D. Rift valley"], kunci_jawaban: "C. Trench (Palung Laut)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Manakah contoh gunung bawah laut (seamount) di wilayah Indonesia yang puncaknya muncul melewati permukaan laut?", pilihan: ["A. Pulau Simeulue", "B. Gunung Anak Krakatau", "C. Kepulauan Mentawai", "D. Pulau Enggano"], kunci_jawaban: "B. Gunung Anak Krakatau" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Prisma akresi (accretionary wedge) terbentuk akibat mekanisme...", pilihan: ["A. Pengendapan suspensi lambat di dataran abisal", "B. Terkikisnya sedimen dasar samudera dan tumpukannya di zona subduksi", "C. Erosi angin di daerah pantai gumuk pasir", "D. Pemekaran lantai samudera di zona divergensi"], kunci_jawaban: "B. Terkikisnya sedimen dasar samudera dan tumpukannya di zona subduksi" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Prisma akresi yang mencuat ke permukaan laut di sebelah barat Pulau Sumatera membentuk busur luar non-vulkanik, contohnya adalah...", pilihan: ["A. Gunung Sinabung dan Gunung Marapi", "B. Pulau Nias, Simeulue, dan Kepulauan Mentawai", "C. Cekungan Bengkulu dan Cekungan Lombok", "D. Selat Sunda"], kunci_jawaban: "B. Pulau Nias, Simeulue, dan Kepulauan Mentawai" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Mengapa kawasan prisma akresi sering menjadi pusat episentrum gempa berskala dangkal?", pilihan: ["A. Karena wilayah tersebut tersusun oleh magma cair", "B. Karena merupakan zona kontak mekanis langsung penunjaman antar lempeng tektonik", "C. Akibat aktivitas pelepasan uap air dari zona hidrotermal", "D. Karena akumulasi gas metana di bawah sedimen laut dalam"], kunci_jawaban: "B. Karena merupakan zona kontak mekanis langsung penunjaman antar lempeng tektonik" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Cekungan pengendapan yang posisinya terletak di antara palung laut dan busur vulkanik utama dinamakan...", pilihan: ["A. Backarc Basin", "B. Forearc Basin (Cekungan Busur Muka)", "C. Ocean Basin", "D. Submarine Fan"], kunci_jawaban: "B. Forearc Basin (Cekungan Busur Muka)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Manakah contoh forearc basin yang terletak di sebelah selatan Pulau Jawa?", pilihan: ["A. Cekungan Simeulue", "B. Cekungan Cilacap", "C. Cekungan Savu", "D. Cekungan Timor"], kunci_jawaban: "B. Cekungan Cilacap" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Apakah definisi dari morfologi Guyot (Tablemount)?", pilihan: ["A. Palung sempit di dasar samudera", "B. Gunung bawah laut terisolasi dengan puncak datar akibat erosi gelombang masa lalu", "C. Terumbu karang berbentuk cincin melingkar", "D. Lembah curam berbentuk huruf V di lereng benua"], kunci_jawaban: "B. Gunung bawah laut terisolasi dengan puncak datar akibat erosi gelombang masa lalu" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Berdasarkan teori Charles Darwin, pembentukan struktur atol karang diawali dari...", pilihan: ["A. Erosi gletser yang mencair cepat", "B. Pertumbuhan terumbu karang mengelilingi pulau vulkanik yang perlahan mengalami subsiden/tenggelam", "C. Arus turbidit yang membawa material karbonat", "D. Sesar mendatar yang memotong daratan benua"], kunci_jawaban: "B. Pertumbuhan terumbu karang mengelilingi pulau vulkanik yang perlahan mengalami subsiden/tenggelam" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Relief tektonik terbesar di tepi benua yang memotong jalur lereng kontinen berbentuk lembah V curam adalah...", pilihan: ["A. Trench", "B. Submarine Canyon (Ngarai Bawah Laut)", "C. Abyssal Plain", "D. Mid Ocean Ridge"], kunci_jawaban: "B. Submarine Canyon (Ngarai Bawah Laut)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Morfologi akumulasi sedimen berbentuk kipas yang terletak di dasar lereng kontinen akibat transportasi material dari ngarai laut disebut...", pilihan: ["A. Submarine Fan (Kipas Laut Dalam)", "B. Atol Cincin", "C. Guyot", "D. Accretionary Wedge"], kunci_jawaban: "A. Submarine Fan (Kipas Laut Dalam)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Arus suspensi sedimen pekat berdensitas tinggi yang meluncur ke bawah lereng samudera dan mengikis lembah submarine canyon dinamakan...", pilihan: ["A. Arus hidrotermal jet", "B. Turbidity currents (Arus Keruh)", "C. Arus pasut abisal", "D. Arus geostropik pesisir"], kunci_jawaban: "B. Turbidity currents (Arus Keruh)" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "pg", pertanyaan: "Kawasan Kepulauan Maladewa (Maldives) di Samudera Hindia dicirikan oleh bentang alam dominan berupa...", pilihan: ["A. Sistem palung laut subduksi aktif", "B. Gugusan terumbu karang melingkar berbentuk atol", "C. Pegunungan pemekaran lantai samudera aktif", "D. Busur luar non-vulkanik sesar naik"], kunci_jawaban: "B. Gugusan terumbu karang melingkar berbentuk atol" },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "essay", pertanyaan: "Jelaskan susunan komponen fisiografi/tektonik yang ideal pada Sistem Busur Sunda (Sunda Arc System) di Indonesia dari arah laut lepas menuju daratan benua!", kunci_jawaban: "Susunan komponen terdiri atas: (1) Trench (Palung Laut) yang merupakan zona subduksi awal tempat penunjaman lempeng samudera, (2) Accretionary Wedge (Prisma Akresi) berupa baji tumpukan sedimen campuran melange, (3) Forearc Basin (Cekungan Busur Muka) tempat sedimentasi hasil erosi daratan, (4) Volcanic Arc (Busur Vulkanik) berupa deretan gunung api aktif akibat peleburan parsial, dan (5) Backarc Basin (Cekungan Busur Belakang) yang terletak di sisi belakang busur vulkanik." },
+    { kategori: "Geomorfologi Dasar Laut", tipe: "essay", pertanyaan: "Bagaimanakah mekanisme pemindahan material sedimen melalui arus keruh (turbidity currents) dapat mengikis morfologi lereng kontinen membentuk submarine canyon?", kunci_jawaban: "Mekanismenya diawali oleh penumpukan sedimen di tepi paparan benua (shelf edge) hingga mencapai kondisi tidak stabil. Akibat pemicu seperti gempa bumi atau badai besar, massa sedimen runtuh dan bercampur dengan air laut membentuk suspensi padat berdensitas tinggi (lebih berat dari air sekitar). Massa fluida pekat ini meluncur ke bawah lereng samudera dengan kecepatan tinggi, bertindak sebagai agen erosi kuat yang mengikis dinding lereng membentuk lembah berbentuk huruf V curam (submarine canyon). Saat mencapai dasar lereng yang landai, energi melemah dan material diendapkan menyebar membentuk kipas laut dalam (submarine fan)." },
+
+    // ==========================================
+    // --- KATEGORI 2: SIKLUS HIDROTERMAL ---
+    // ==========================================
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Apakah pengertian mendasar dari siklus hidrotermal di dasar samudera?", pilihan: ["A. Sirkulasi air permukaan global akibat angin pasat", "B. Sirkulasi air laut melalui kerak bumi yang dipanaskan magma, melarutkan mineral batuan, dan menyembur keluar sebagai plume", "C. Proses penguapan air di wilayah ekuator secara ekstrem", "D. Aliran massa air dingin dari kutub menuju palung laut"], kunci_jawaban: "B. Sirkulasi air laut melalui kerak bumi yang dipanaskan magma, melarutkan mineral batuan, dan menyembur keluar sebagai plume" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Faktor utama yang mengontrol probabilitas tingginya aktivitas hidrotermal di sepanjang jalur punggung laut adalah...", pilihan: ["A. Kandungan salinitas air laut permukaan", "B. Laju penyebaran lantai samudera (spreading rate) yang menjamin pasokan panas magma", "C. Ketebalan lapisan sedimen pelagik di atas kerak", "D. Penetrasi radiasi cahaya matahari harian"], kunci_jawaban: "B. Laju penyebaran lantai samudera (spreading rate) yang menjamin pasokan panas magma" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Proses perubahan komposisi mineralogi batuan dinding (host rock) akibat interaksi kimiawi dengan fluida hidrotermal panas dinamakan...", pilihan: ["A. Erosi mekanis", "B. Alterasi hidrotermal", "C. Orogenesis tektonik", "D. Evaporasi mineral"], kunci_jawaban: "B. Alterasi hidrotermal" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Manakah di bawah ini yang BUKAN merupakan faktor pengontrol terbentuknya mineralisasi hidrotermal menurut Bateman (1981)?", pilihan: ["A. Tersedianya larutan hidrotermal pembawa logam", "B. Adanya struktur atau celah batuan sebagai saluran fluida", "C. Tersedianya ruang untuk pengendapan mineral", "D. Kehadiran organisme produsen berfotosintesis"], kunci_jawaban: "D. Kehadiran organisme produsen berfotosintesis" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Reaksi kimia alterasi batuan dinding yang merubah mineral K-Feldspar menjadi Serisit (Muskovit) dan Kuarsa dinamakan proses...", pilihan: ["A. Hidrolisis", "B. Hidrasi", "C. Dekarbonisasi", "D. Silisifikasi"], kunci_jawaban: "A. Hidrolisis" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Reaksi kimia alterasi yang mengubah mineral Olivin menjadi Serpentinit dengan penambahan molekul H2O dinamakan proses...", pilihan: ["A. Dekarbonisasi", "B. Hidrasi", "C. Silisikasi", "D. Metasomatisme"], kunci_jawaban: "B. Hidrasi" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Reaksi penambahan unsur Mg2+ pada Kalsit yang mengubah batugamping menjadi Dolomit [CaMg(CO3)2] merupakan contoh dari...", pilihan: ["A. Hidrolisis murni", "B. Metasomatisme pertukaran kation", "C. Silisifikasi total", "D. Dehidrasi termal"], kunci_jawaban: "B. Metasomatisme pertukaran kation" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Reaksi kimia antara Kalsit dengan Kuarsa pada temperatur tinggi yang menghasilkan mineral Volastonit (CaSiO3) serta melepaskan gas CO2 disebut...", pilihan: ["A. Silisikasi", "B. Silisifikasi", "C. Hidrasi", "D. Hidrolisis"], kunci_jawaban: "A. Silisikasi" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Jika intensitas alterasi mengubah seluruh mineral penyusun batuan secara menyeluruh hingga tekstur asli batuan hilang, pola ini disebut...", pilihan: ["A. Non-pervasive", "B. Selectively pervasive", "C. Pervasive", "D. Fissure-filling"], kunci_jawaban: "C. Pervasive" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Berdasarkan zonasi temperatur alterasi, kehadiran mineral indeks kelompok Epidot dan Garnet mencirikan kondisi temperatur...", pilihan: ["A. Sangat rendah (<50°C)", "B. Rendah (100°C - 150°C)", "C. Sedang (150°C - 200°C)", "D. Tinggi (>250°C - 300°C)"], kunci_jawaban: "D. Tinggi (>250°C - 300°C)" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Tipe alterasi Propilitik (Guilbert dan Park, 1986) dicirikan oleh kumpulan mineral sekunder khas yaitu...", pilihan: ["A. Klorit, Epidot, dan Karbonat", "B. Kaolinit dan Smektit", "C. Adularia dan Albit", "D. Pirofilit dan Andalusit"], kunci_jawaban: "A. Klorit, Epidot, dan Karbonat" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Tipe alterasi Argilik Lanjut (Advanced Argillic) terbentuk pada kondisi larutan fluida bersifat...", pilihan: ["A. Sangat Basa (Alkali)", "B. Netral", "C. Sangat Asam (pH rendah)", "D. Super salin tanpa hidrogen"], kunci_jawaban: "C. Sangat Asam (pH rendah)" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Zona alterasi Filik (Phyllic) dicirikan oleh dominasi asosiasi mineral utama berupa...", pilihan: ["A. Kuarsa, Serisit, dan Pirit", "B. Smektit dan Kalsit", "C. Zeolit dan Mordenit", "D. Dolomit dan Albit"], kunci_jawaban: "A. Kuarsa, Serisit, dan Pirit" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Endapan mineral sulfida masif berharga yang terbentuk di lantai samudera dari hasil aktivitas siklus hidrotermal dinamakan...", pilihan: ["A. Porfiri Tembaga Darat", "B. Volcanogenic Massive Sulphide (VMS)", "C. Endapan Sedimen Evaporit", "D. Batuan Skarn Karbonat"], kunci_jawaban: "B. Volcanogenic Massive Sulphide (VMS)" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Mineral emas (Au) secara ekonomis melimpah dijumpai pada asosiasi endapan hidrotermal jenis...", pilihan: ["A. Hipothermal dengan kuarsa, topaz, dan feldspar", "B. Mesothermal dengan batuan karbonat murni", "C. Epitermal kalsedon bersuhu sangat rendah", "D. Evaporit dasar laut dangkal"], kunci_jawaban: "A. Hipothermal dengan kuarsa, topaz, dan feldspar" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Mineral besi sulfida logam dengan rumus kimia FeS2 yang hampir selalu dijumpai pada semua jenis endapan hidrotermal adalah...", pilihan: ["A. Kalkopirit", "B. Pirit", "C. Galena", "D. Sfalerit"], kunci_jawaban: "B. Pirit" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Endapan epitermal dapat menghasilkan tembaga murni (native copper) dengan kelimpahan mineral gangue pembawa berupa...", pilihan: ["A. Topaz berbutir kasar", "B. Kalsedon (SiO2)", "C. Anhidrit", "D. Biotit primer"], kunci_jawaban: "B. Kalsedon (SiO2)" },
+    { kategori: "Siklus Hidrotermal", tipe: "pg", pertanyaan: "Senyawa gas magma terlarut yang mudah menguap dan berperan meningkatkan daya larut logam dalam fluida hidrotermal disebut komponen...", pilihan: ["A. Silika", "B. Volatil", "C. Presipitat", "D. Kation alkali"], kunci_jawaban: "B. Volatil" },
+    { kategori: "Siklus Hidrotermal", tipe: "essay", pertanyaan: "Apakah yang dimaksud dengan istilah Batuan Induk (Host Rock) dalam sistem sirkulasi hidrotermal, dan jenis batuan apa saja yang dapat bertindak sebagai host rock?", kunci_jawaban: "Host rock (batuan induk/batuan dinding) adalah tubuh batuan yang dilewati oleh sirkulasi fluida hidrotermal panas dan menjadi tempat terjadinya reaksi kimia alterasi serta pengendapan mineral-mineral bijih ekonomis. Batuan yang dapat bertindak sebagai host rock meliputi batuan beku produk intrusi magma itu sendiri (seperti granit atau diorit) maupun batuan samping di sekitarnya yang berupa batuan sedimen (seperti batugamping atau batupasir) dan batuan vulkanik (seperti basal atau andesit)." },
+    { kategori: "Siklus Hidrotermal", tipe: "essay", pertanyaan: "Sebutkan minimal 5 (lima) faktor fisis maupun kimiawi yang mengontrol intensitas and karakteristik proses alterasi hidrotermal pada batuan dinding!", kunci_jawaban: "Faktor pembentuk alterasi meliputi: (1) Komposisi kimia batuan dinding asli, (2) Komposisi kimia larutan fluida hidrotermal (khususnya tingkat keasaman pH dan kondisi redoks Eh), (3) Temperatur (suhu) saat interaksi berlangsung, (4) Tekanan fluida di dalam sistem celah batuan, (5) Sifat permeabilitas atau kelulusan fluida pada tubuh batuan (adanya rekahan), dan (6) Durasi waktu berlangsungnya aktivitas sirkulasi hidrotermal." },
+
+    // ==========================================
+    // --- KATEGORI 3: OSEANOGRAFI GEOLOGI SEA LEVEL ---
+    // ==========================================
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Berapakah proyeksi kisaran kenaikan rata-rata permukaan laut global (GMSL) pada tahun 2100 menurut skenario model IPCC?", pilihan: ["A. Antara 5 hingga 10 meter", "B. Sekitar 0.28 hingga 0.98 meter", "C. Tepat 3.5 meter secara merata", "D. Tidak mengalami kenaikan"], kunci_jawaban: "B. Sekitar 0.28 hingga 0.98 meter" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Mengapa nilai GMSL (Global Mean Sea Level) tidak dapat dijadikan acuan tunggal untuk mitigasi bencana di tingkat pesisir lokal?", pilihan: ["A. Karena air laut di bumi memiliki densitas homogen", "B. Karena adanya pengaruh variasi proses fisik lokal seperti tektonik, subsiden daratan, dan Glacial Isostatic Adjustment (GIA)", "C. Karena pasang surut astronomis bernilai sama di seluruh pantai", "D. Akibat rotasi bumi yang melambat secara mendadak"], kunci_jawaban: "B. Karena adanya pengaruh variasi proses fisik lokal seperti tektonik, subsiden daratan, dan Glacial Isostatic Adjustment (GIA)" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Bagaimanakah kondisi paleogeografi kawasan Paparan Sunda (Sundaland) pada masa Last Glacial Maximum sekitar 20.000 tahun yang lalu (20 ka)?", pilihan: ["A. Tergenang air laut lebih tinggi dari sekarang", "B. Menjadi daratan luas yang terekspos (muka laut ~120 meter di bawah posisi modern)", "C. Menjadi palung samudera yang sangat dalam", "D. Mengalami vulkanisme total di seluruh area paparan"], kunci_jawaban: "B. Menjadi daratan luas yang terekspos (muka laut ~120 meter di bawah posisi modern)" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Pada periode pertengahan Holosen sekitar 6.000 tahun yang lalu (6 ka), tinggi muka laut di wilayah Indonesia tercatat...", pilihan: ["A. Berada 120 meter di bawah posisi sekarang", "B. Mengalami 'mid-Holocene highstand' sekitar 2-4 meter di atas posisi modern", "C. Sama persis dengan nilai pra-industri abad ke-18", "D. Mengering total di wilayah Selat Malaka"], kunci_jawaban: "B. Mengalami 'mid-Holocene highstand' sekitar 2-4 meter di atas posisi modern" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Apakah urgensi utama melakukan rekonstruksi variasi permukaan laut purba (paleo sea-level)?", pilihan: ["A. Menemukan koordinat kapal karam kuno secara langsung", "B. Memahami sensitivitas respon volume es dan tinggi laut terhadap kondisi iklim hangat analog masa depan", "C. Menghitung jadwal pasang surut air laut bulan depan", "D. Menghitung kedalaman absolut parit terdalam"], kunci_jawaban: "B. Memahami sensitivitas respon volume es dan tinggi laut terhadap kondisi iklim hangat analog masa depan" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Periode interglasial hangat masa lalu sekitar 125.000 tahun lalu di mana tinggi muka laut global mencapai 6-9 meter di atas posisi modern disebut...", pilihan: ["A. Zaman Pliosen", "B. Last Interglacial Period (Marine Isotope Stage / MIS 5e)", "C. Common Era", "D. Little Ice Age"], kunci_jawaban: "B. Last Interglacial Period (Marine Isotope Stage / MIS 5e)" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Mengapa periode Pliosen (~3 juta tahun lalu) sangat penting dipelajari dalam konteks pemanasan global masa kini?", pilihan: ["A. Karena bumi tertutup es total pada masa itu", "B. Karena konsentrasi CO2 mirip dengan kondisi modern dan tinggi muka laut mencapai beberapa meter di atas posisi modern", "C. Karena tidak ada samudera Pasifik pada masa tersebut", "D. Karena kepunahan massal dinosaurus terjadi di zaman tersebut"], kunci_jawaban: "B. Karena konsentrasi CO2 mirip dengan kondisi modern dan tinggi muka laut mencapai beberapa meter di atas posisi modern" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Rentang waktu 'Common Era' dalam studi rekonstruksi paleoseanografi mencakup periode...", pilihan: ["A. 3 juta tahun terakhir", "B. 2.000 tahun terakhir hingga era modern", "C. Seluruh masa Pleistosen", "D. Era transisi batuan Mesozoikum"], kunci_jawaban: "B. 2.000 tahun terakhir hingga era modern" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Variasi iklim dalam periode Common Era yang mencakup fase hangat dan fase dingin berturut-turut dicontohkan oleh peristiwa...", pilihan: ["A. Pliocene Optimum", "B. Medieval Climate Anomaly (MCA) dan Little Ice Age (LIA)", "C. Transisi MIS 11", "D. Ledakan fauna Kamvrian"], kunci_jawaban: "B. Medieval Climate Anomaly (MCA) dan Little Ice Age (LIA)" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Apakah yang dimaksud dengan 'sea-level indicator' atau proxy?", pilihan: ["A. Alat digital pengukur tinggi gelombang di dermaga pelabuhan", "B. Bukti biologis, kimia, atau fisik purba yang posisinya dapat dikaitkan secara andal dengan muka laut masa lalu", "C. Peta batimetri hasil pancaran multibeam echosounder", "D. Nilai rata-rata tinggi elipsoid satelit"], kunci_jawaban: "B. Bukti biologis, kimia, atau fisik purba yang posisinya dapat dikaitkan secara andal dengan muka laut masa lalu" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Manakah contoh sea-level indicator alami yang bersifat geologis dan biologis?", pilihan: ["A. Aliran lava basaltik segar di lereng benua", "B. Pantai purba (relic beaches), mikrofosil intertidal, dan singkapan koral kuno", "C. Debu kosmik di lapisan sedimen abisal", "D. Struktur retakan graben tengah samudera"], kunci_jawaban: "B. Pantai purba (relic beaches), mikrofosil intertidal, dan singkapan koral kuno" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Struktur arkeologis buatan manusia masa lalu yang dapat digunakan sebagai indikator tinggi muka laut relatif kuno adalah...", pilihan: ["A. Candi di dataran tinggi pedalaman", "B. Kolam ikan kuno pesisir (fishponds), struktur pelabuhan tua, dan sumur air payau tepi pantai", "C. Terowongan tambang batubara darat", "D. Menara benteng di tengah hutan"], kunci_jawaban: "B. Kolam ikan kuno pesisir (fishponds), struktur pelabuhan tua, dan sumur air payau tepi pantai" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Bagaimanakah tren kontribusi proses Glacial Isostatic Adjustment (GIA) terhadap variasi muka laut sepanjang Common Era?", pilihan: ["A. Berubah secara acak dan eksponensial dalam hitungan dekade", "B. Dapat terbatasi dengan baik dan diasumsikan mendekati linier", "C. Bernilai nol mutlak di seluruh permukaan bumi", "D. Hanya berpengaruh di wilayah khatulistiwa saja"], kunci_jawaban: "B. Dapat terbatasi dengan baik dan diasumsikan mendekati linier" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Berdasarkan kurva fluktuasi muka laut Indonesia, pada rentang waktu 14.000 tahun lalu (14 ka), posisi muka laut berada pada kedalaman...", pilihan: ["A. Sekitar 120 meter di bawah posisi modern", "B. Sekitar 80 meter di bawah posisi modern", "C. Tepat 4 meter di atas garis pantai sekarang", "D. Sama persis dengan kedalaman modern"], kunci_jawaban: "B. Sekitar 80 meter di bawah posisi modern" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Pada rentang waktu deglasiasi sekitar 11.000 tahun lalu (11 ka), muka laut Indonesia terus naik hingga menempati posisi...", pilihan: ["A. Sekitar 40 meter di bawah posisi modern", "B. Sekitar 100 meter di bawah posisi modern", "C. Sekitar 6 meter di atas posisi modern", "D. Menggenangi seluruh daratan utama Kalimantan"], kunci_jawaban: "A. Sekitar 40 meter di bawah posisi modern" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Berdasarkan studi Husson et al. (2020), bagaimanakah status Paparan Sunda pada masa sebelum peristiwa MIS 11 (sebelum 400.000 tahun lalu)?", pilihan: ["A. Tergenang air secara permanen menjadi laut terbuka", "B. Terekspos secara permanen sebagai daratan (sub-aerial) yang dialiri sistem sungai", "C. Menjadi kompleks pulau karang atol kecil yang terisolasi", "D. Tertutup oleh lapisan es artik yang masif"], kunci_jawaban: "B. Terekspos secara permanen sebagai daratan (sub-aerial) yang dialiri sistem sungai" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Setelah ambang batas MIS 11 dilampaui (setelah 400.000 tahun lalu hingga sekarang), kondisi Paparan Sunda berubah menjadi...", pilihan: ["A. Mengalami penurunan tektonik drastis menjadi parit dalam", "B. Mengalami siklus genangan periodik (inundated) setiap terjadi fase interglasial tinggi muka laut", "C. Menjadi gurun pasir gersang yang permanen", "D. Menyatu total dengan benua Australia"], kunci_jawaban: "B. Mengalami siklus genangan periodik (inundated) setiap terjadi fase interglasial tinggi muka laut" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "pg", pertanyaan: "Kombinasi data insolasi matahari kurva musim panas lintang tinggi (65°N) sering diplot bersama data proksi menggunakan bantuan software apa untuk analisis statistik pemodelan?", pilihan: ["A. ArcGIS Altimetry Toolkit", "B. Microsoft Notepad dan program MATLAB", "C. SeaDAS paket kartografi", "D. Streamlit Web Deployment"], kunci_jawaban: "B. Microsoft Notepad dan program MATLAB" },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "essay", pertanyaan: "Mengapa pemahaman mengenai variasi Relative Sea Level (RSL) lokal jauh lebih penting bagi manajemen wilayah pesisir dibandingkan nilai rata-rata global (GMSL)?", kunci_jawaban: "Sebab dampak langsung yang mengancam pemukiman, infrastruktur pantai, dan ekosistem pesisir bersifat sangat lokal. Kenaikan permukaan laut di suatu wilayah pantai merupakan hasil kombinasi GMSL global dengan faktor fisis spesifik setempat seperti amblesan tanah (land subsidence), tektonik lokal (pengangkatan/penurunan), efek gravitasi lokal, dan penyesuaian isostatik glasial (GIA). Suatu wilayah bisa mengalami laju kenaikan air laut lokal yang jauh lebih cepat dan destruktif daripada nilai rata-rata dunia jika daratannya sekaligus mengalami amblesan (subsiden)." },
+    { kategori: "Oseanografi-Geologi-Sea-Level", tipe: "essay", pertanyaan: "Jelaskan dinamika perubahan paleogeografi wilayah Paparan Sunda di Indonesia dari masa Last Glacial Maximum (20 ka) menuju Kala Holosen berdasarkan tren fluktuasi muka laut!", kunci_jawaban: "Pada masa Last Glacial Maximum sekitar 20.000 tahun lalu (20 ka), volume es di kutub sangat besar sehingga muka laut dunia berada pada posisi terendah yaitu sekitar 120 meter di bawah level modern. Hal ini menyebabkan Paparan Sunda (Sundaland) terekspos seluruhnya menjadi daratan kontinen luas yang menyatukan Pulau Sumatera, Jawa, dan Kalimantan dengan daratan utama Asia. Seiring iklim yang menghangat dan es kutub mencair, muka laut naik bertahap melewati batas kedalaman -100 m (16 ka), -80 m (14 ka), dan -40 m (11 ka) hingga mulai membanjiri paparan. Puncaknya pada pertengahan Holosen (6 ka), muka laut mencapai posisi 2-4 meter di atas posisi modern (mid-Holocene highstand) sebelum akhirnya turun kembali dan stabil di garis pantai modern saat ini." },
+
+    // ==========================================
+    // --- KATEGORI 4: GLASIAL INTERGLASIAL ---
+    // ==========================================
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Apakah perbedaan mendasar antara fase 'Glacials' dan 'Interglacials'?", pilihan: ["A. Glacials adalah fase hangat siklus 10-kyr; Interglacials adalah fase dingin", "B. Glacials adalah fase dingin dari siklus iklim ~100-kyr; Interglacials adalah fase hangatnya", "C. Glacials hanya terjadi di wilayah tropis; Interglacials hanya terjadi di kutub", "D. Glacials didominasi gas metana tinggi; Interglacials didominasi gas sulfur"], kunci_jawaban: "B. Glacials adalah fase dingin dari siklus iklim ~100-kyr; Interglacials adalah fase hangatnya" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Apakah perbedaan antara istilah 'Stadials' dan 'Interstadials'?", pilihan: ["A. Stadials adalah periode hangat global; Interstadials adalah zaman es", "B. Stadials adalah osilasi periode relatif dingin di dalam masa glasial; Interstadials adalah osilasi periode relatif hangat di dalam masa glasial", "C. Stadials adalah siklus eksentrisitas; Interstadials adalah siklus presesi", "D. Keduanya merujuk pada erosi mekanis dasar laut"], kunci_jawaban: "B. Stadials adalah osilasi periode relatif dingin di dalam masa glasial; Interstadials adalah osilasi periode relatif hangat di dalam masa glasial" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Manakah contoh lokasi pengambilan sampel inti es (ice core) utama di wilayah Greenland yang merekonstruksi kurva delta O-18 purba?", pilihan: ["A. Vostok core", "B. Dye 3, Camp Century, dan NGRIP", "C. CLIMAP core 849", "D. Dome C Antartika"], kunci_jawaban: "B. Dye 3, Camp Century, dan NGRIP" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Dua faktor tektonik utama yang mendorong tren pendinginan iklim global sepanjang era Kenozoikum adalah...", pilihan: ["A. Tsunami purba dan letusan supervolkano harian", "B. Hanyutan benua (continental drift) dan proses pembentukan pegunungan (orogenesis)", "C. Kecepatan subduksi prisma akresi Sumatera", "D. Pertumbuhan guyot raksasa di samudera Hindia"], kunci_jawaban: "B. Hanyutan benua (continental drift) dan proses pembentukan pegunungan (orogenesis)" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Bagaimanakah proses hanyutan benua memicu terbentuknya lapisan es masif di Antartika pada awal kurun Oligosen?", pilihan: ["A. Antartika hanyut mendekati wilayah ekuator yang lembab", "B. Pemisahan Antartika dari benua lain membuka Arus Lingkar Antartika (Circumpolar Current) yang mengisolasi benua dari pasokan panas", "C. Terjadinya pengeringan air laut di samudera Pasifik", "D. Penumpukan material sedimen kalsit tebal"], kunci_jawaban: "B. Pemisahan Antartika dari benua lain membuka Arus Lingkar Antartika (Circumpolar Current) yang mengisolasi benua dari pasokan panas" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Pengangkatan (uplift) Dataran Tinggi Tibet dan Himalaya memicu pendinginan iklim global melalui mekanisme umpan balik...", pilihan: ["A. Penurunan pelepasan gas CO2 dari aktivitas vulkanisme", "B. Ketinggian elevasi memicu akumulasi salju abadi -> albedo tinggi -> radiasi matahari dipantulkan kembali ke luar angkasa", "C. Pembelokan arus ekuator laut dalam", "D. Perusakan gas ozon stratosfer purba"], kunci_jawaban: "B. Ketinggian elevasi memicu akumulasi salju abadi -> albedo tinggi -> radiasi matahari dipantulkan kembali ke luar angkasa" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Berdasarkan analisis serbuk sari (pollen) purba, jenis vegetasi apakah yang mendominasi daratan Eropa pada kondisi puncak glasial (dingin dan kering)?", pilihan: ["A. Hutan hujan tropis yang lebat", "B. Padang rumput tanpa pohon dan Tundra (Grasses)", "C. Hutan gugur daun lebar (deciduous forest)", "D. Ekosistem lahan basah mangrove"], kunci_jawaban: "B. Padang rumput tanpa pohon dan Tundra (Grasses)" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Siklus fluktuasi temperatur Kuarter pada rentang awal (2.75 Ma hingga 0.9 Ma) didominasi oleh periodisitas orbital...", pilihan: ["A. Siklus 100.000 tahun (eksentrisitas)", "B. Siklus 41.000 tahun (obliquity / kemiringan sumbu bumi)", "C. Siklus 23.000 tahun (presesi)", "D. Siklus panjang 413.000 tahun"], kunci_jawaban: "B. Siklus 41.000 tahun (obliquity / kemiringan sumbu bumi)" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Pada rentang 0.9 Ma hingga masa kini, terjadi transisi di mana ayunan siklus es ekstrem didominasi oleh...", pilihan: ["A. Siklus 23.000 tahun (presesi)", "B. Siklus 100.000 tahun (eksentrisitas / bentuk orbit oval)", "C. Siklus 41.000 tahun (obliquity)", "D. Siklus pendek 19.000 tahun"], kunci_jawaban: "B. Siklus 100.000 tahun (eksentrisitas / bentuk orbit oval)" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Apakah yang dimaksud dengan fenomena 'Glacial Terminations'?", pilihan: ["A. Detik-detik jatuhnya salju pertama di awal masa es", "B. Peristiwa pencairan es atau deglasiasi berskala besar yang berlangsung sangat cepat", "C. Peristiwa punahnya mamalia berbulu tebal secara serentak", "D. Pembentukan alur morfologi esker di bawah tanah"], kunci_jawaban: "B. Peristiwa pencairan es atau deglasiasi berskala besar yang berlangsung sangat cepat" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Manakah parameter yang digunakan peneliti untuk merekonstruksi Sea Surface Temperature (SST) purba dari inti sedimen laut dalam?", pilihan: ["A. Kelimpahan fauna foraminifera planktonik, rasio Mg/Ca cangkang, dan proksi alkenon", "B. Nilai undulasi tinggi geoid lokal", "C. Rumus orthometric tinggi jalon geometris", "D. Kehadiran inklusi mineral kuarsa rambut"], kunci_jawaban: "A. Kelimpahan fauna foraminifera planktonik, rasio Mg/Ca cangkang, dan proksi alkenon" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Bagaimanakah pengaruh keberadaan tudung es raksasa di Amerika Utara terhadap sirkulasi angin berdasarkan simulasi model GCM?", pilihan: ["A. Angin bertiup lurus tanpa mengalami hambatan topografi", "B. Ketinggian es membelah jet stream menjadi dua cabang dan memicu sirkulasi sesejajar jarum jam (clockwise)", "C. Mematikan sistem tekanan udara monsun Asia", "D. Menghilangkan angin lokal pesisir pantai"], kunci_jawaban: "B. Ketinggian es membelah jet stream menjadi dua cabang dan memicu sirkulasi sesejajar jarum jam (clockwise)" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Morfologi glasial berupa pematang bukit berliku memanjang yang terbentuk dari endapan material aliran sungai di bawah tudung gletser disebut...", pilihan: ["A. Moraine", "B. Esker", "C. Moulin", "D. Tillite"], kunci_jawaban: "B. Esker" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Lubang vertikal melingkar di permukaan es tempat masuknya air lelehan menuju ke bagian dalam tubuh gletser dinamakan...", pilihan: ["A. Esker", "B. Moulin", "C. Dropstone", "D. Till"], kunci_jawaban: "B. Moulin" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Fragmen batuan kasar yang terbawa oleh bongkahan es terapung (iceberg) ke tengah lautan lepas dan mengendap di dasar laut saat es mencair disebut...", pilihan: ["A. Sedimen turbidit halus", "B. Ice-rafted debris / Dropstone", "C. Evaporit primer", "D. Melange ofiolit"], kunci_jawaban: "B. Ice-rafted debris / Dropstone" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Mekanisme pergerakan meluncurnya tubuh gletser di atas batuan dasar karena lubrikasi atau pelumasan oleh lapisan air tipis di dasar es disebut...", pilihan: ["A. Basal sliding", "B. Orogenesis uplift", "C. Efek Albedo positif", "D. Isostasi tektonik"], kunci_jawaban: "A. Basal sliding" },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Mengapa ketebalan tudung es Amerika Utara cenderung tipis di awal fasa glasiasi tetapi menumpuk sangat tebal di fasa akhir?", pilihan: ["A. Karena pasokan curah hujan bersalju terhenti total", "B. Di awal, es meluncur cepat di atas tanah jenuh air (basal sliding aktif). Di fasa akhir, lapisan tanah habis tererosi menyisakan batuan keras yang menahan luncuran es sehingga es menumpuk tinggi.", "C. Karena pemanasan internal dari magma kerak", "D. Dampak langsung perubahan siklus presesi 23-kyr"], kunci_jawaban: "B. Di awal, es meluncur cepat di atas tanah jenuh air (basal sliding aktif). Di fasa akhir, lapisan tanah habis tererosi menyisakan batuan keras yang menahan luncuran es sehingga es menumpuk tinggi." },
+    { kategori: "Glasial-Interglasial", tipe: "pg", pertanyaan: "Data rekaman inti es Vostok membuktikan adanya fluksuasi parameter atmosfer yang berjalan selaras dengan kurva suhu purba, yaitu...", pilihan: ["A. Nilai elevasi undulasi laut kuno", "B. Konsentrasi gas rumah kaca CO2 dan CH4 (metana)", "C. Volume mineral garnet dan epidot", "D. Kadar gas asam klorida bebas"], kunci_jawaban: "B. Konsentrasi gas rumah kaca CO2 dan CH4 (metana)" },
+    { kategori: "Glasial-Interglasial", tipe: "essay", pertanyaan: "Jelaskan esensi Hipotesis Orbital Milankovitch mengenai bagaimana perubahan insolasi matahari musim panas di lintang tinggi belahan bumi utara (65°N) dapat memicu siklus zaman es global!", kunci_jawaban: "Menurut teori Milankovitch, pertumbuhan dan peleburan lapisan es global dikontrol oleh variasi jumlah radiasi matahari musim panas (summer insolation) di lintang utara tinggi (65°N) yang dipengaruhi konfigurasi geometri orbit bumi (eksentrisitas, obliquity, dan presesi). Jika radiasi matahari musim panas di wilayah tersebut melemah (musim panas yang dingin), maka akumulasi salju yang jatuh pada musim dingin sebelumnya tidak akan mencair sepenuhnya saat musim panas berlangsung. Salju sisa tahunan ini akan bertumpuk secara akumulatif dari tahun ke tahun, memadat menjadi es, meningkatkan nilai albedo permukaan untuk memantulkan radiasi, dan memicu umpan balik positif pertumbuhan tudung es raksasa di belahan bumi utara yang menurunkan muka laut global (fasa glasial)." },
+    { kategori: "Glasial-Interglasial", tipe: "essay", pertanyaan: "Jelaskan fenomena ketidaksesuaian data (data-model mismatch) pada rekonstruksi suhu fasa glasial LGM di wilayah tropis antara kompilasi data laut CLIMAP dengan bukti vegetasi daratan kuno!", kunci_jawaban: "Model rekonstruksi suhu permukaan laut (SST) dari proyek CLIMAP menunjukkan hasil bahwa wilayah lautan tropis (seperti ekuator samudera Pasifik dan Hindia) bersifat relatif stabil dan hanya mendingin sedikit sekitar 1°C hingga 2°C pada masa LGM dibandingkan kondisi modern. Namun, bukti geologis dan biologis dari daratan tropis (seperti data pollen/serbuk sari purba dan batas elevasi gletser kuno di Pegunungan Andes) menunjukkan penurunan garis hutan serta batas salju sejauh 600 hingga 1000 meter ke arah bawah. Pergeseran vegetasi darat tersebut mengindikasikan bahwa atmosfer daratan tropis sebenarnya mendingin jauh lebih ekstrem, yaitu minimal sekitar 5°C pada puncak fasa zaman es." },
+
+    // ==========================================
+    // --- KATEGORI 5: PENGERTIAN GNSS ---
+    // ==========================================
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Apakah kepanjangan yang tepat dari istilah teknologi GNSS?", pilihan: ["A. Geographic National Satellite System", "B. Global Navigation Satellite System", "C. Geodetic Network Survey System", "D. Geological Numerical Simulation Software"], kunci_jawaban: "B. Global Navigation Satellite System" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Apakah definisi operasional dari GNSS menurut literatur rujukan teknis (Indosurta, 2023)?", pilihan: ["A. Sistem pemetaan geologi permukaan menggunakan foto udara drone", "B. Sistem navigasi berbasis satelit yang menyediakan informasi posisi geospasial di seluruh dunia secara kontinu", "C. Alat akustik pengukur profil kedalaman laut", "D. Pemodelan numerik pasang surut air laut otomatis"], kunci_jawaban: "B. Sistem navigasi berbasis satelit yang menyediakan informasi posisi geospasial di seluruh dunia secara kontinu" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Berikut ini merupakan keunggulan utama dari teknologi survei posisi menggunakan metode GNSS, KECUALI...", pilihan: ["A. Pengamatan dapat dilakukan kapan saja tanpa terhalang kondisi cuaca", "B. Tingkat ketelitian posisi sangat tinggi hingga orde milimeter", "C. Dapat memberikan informasi nilai kecepatan, percepatan, dan waktu", "D. Mampu mengukur fluktuasi nilai salinitas dan suhu kolom air laut secara langsung"], kunci_jawaban: "D. Mampu mengukur fluktuasi nilai salinitas dan suhu kolom air laut secara langsung" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Dua metode pengamatan posisi menggunakan sistem satelit GNSS yang umum diterapkan di lapangan adalah...", pilihan: ["A. Akustik dan Optik Altimetri", "B. Metode Statik dan Real-Time Kinematic (RTK)", "C. Metode Skema FTCS dan Crank-Nicolson", "D. Facies analisa dan Core logging"], kunci_jawaban: "B. Metode Statik dan Real-Time Kinematic (RTK)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Mengapa nilai ketinggian vertikal mentah hasil pembacaan satelit GNSS tidak bisa langsung dipakai sebagai tinggi di atas permukaan laut (MSL)?", pilihan: ["A. Karena sinyal satelit sering dibiaskan oleh awan hujan", "B. Karena referensi vertikal GNSS mengacu pada model matematika permukaan elipsoid, bukan geoid (permukaan fisik gravitasi bumi/MSL)", "C. Karena satelit mengabaikan percepatan rotasi bumi", "D. Akibat pengaruh pasang surut air laut yang konstan berubah"], kunci_jawaban: "B. Karena referensi vertikal GNSS mengacu pada model matematika permukaan elipsoid, bukan geoid (permukaan fisik gravitasi bumi/MSL)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Jarak vertikal antara titik posisi di permukaan bumi fisik terhadap model referensi matematika bumi elipsoid dinamakan...", pilihan: ["A. Tinggi Geoid (N)", "B. Ketinggian Elipsoid / Ellipsoidal Height (h)", "C. Ketinggian Ortometrik / Orthometric Height (H)", "D. Nilai Undulasi Lokal"], kunci_jawaban: "B. Ketinggian Elipsoid / Ellipsoidal Height (h)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Ketinggian suatu titik yang bermakna secara fisik di bumi dan merepresentasikan posisi elevasi sebenarnya di atas permukaan laut rata-rata (MSL) dinamakan...", pilihan: ["A. Ellipsoidal Height (h)", "B. Orthometric Height (H)", "C. Geoid Height (N)", "D. Jalon height"], kunci_jawaban: "B. Orthometric Height (H)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Jarak pisah vertikal (undulasi) yang menunjukkan penyimpangan antara permukaan Geoid fisik dengan permukaan Elipsoid matematika disebut...", pilihan: ["A. Orthometric height (H)", "B. Tinggi Geoid atau Undulasi Geoid (N)", "C. Base benchmark", "D. Koreksi tinggi nivo"], kunci_jawaban: "B. Tinggi Geoid atau Undulasi Geoid (N)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Manakah persamaan matematis yang tepat untuk menghitung nilai Ketinggian Ortometrik (H) berdasarkan data komponen GNSS?", pilihan: ["A. H = h + N", "B. H = h - N", "C. H = N - h", "D. H = h * N"], kunci_jawaban: "B. H = h - N" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Di manakah pengguna survei geospasial dapat mengunduh nilai parameter referensi Geoid (N) resmi untuk wilayah Indonesia?", pilihan: ["A. Portal NOAA Vents Program", "B. Portal SRGI (Sistem Referensi Geodasi Nasional) milik Badan Informasi Geospasial (BIG)", "C. Server Tide Model Driver", "D. GitHub repository osdataproses"], kunci_jawaban: "B. Portal SRGI (Sistem Referensi Geodasi Nasional) milik Badan Informasi Geospasial (BIG)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Apakah dampak negatif jika kita mengabaikan nilai koreksi Tinggi Geoid (N) saat mengolah data elevasi survei topografi pantai?", pilihan: ["A. Nilai koordinat horizontal X dan Y akan terhapus", "B. Data elevasi tidak merepresentasikan arah aliran fluida fisik yang dikontrol gaya gravitasi bumi (MSL)", "C. Receiver GNSS akan kehilangan kemampuan menangkap sinyal satelit", "D. Kapal hidrografi tidak dapat bergerak maju"], kunci_jawaban: "B. Data elevasi tidak merepresentasikan arah aliran fluida fisik yang dikontrol gaya gravitasi bumi (MSL)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Dalam aplikasi oseanografi/hidrografi, langkah paling awal untuk mengikat datum vertikal pantai dilakukan dengan...", pilihan: ["A. Mengukur ketebalan koral hidup", "B. Menentukan koordinat absolut titik ikat Benchmark (BM) pantai menggunakan pengamatan GNSS", "C. Memetakan bentang alam esker gletser", "D. Mengambil sampel sedimen batuan melange"], kunci_jawaban: "B. Menentukan koordinat absolut titik ikat Benchmark (BM) pantai menggunakan pengamatan GNSS" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Pada survei GNSS metode RTK (Real-Time Kinematic), alat receiver yang dipasang diam di atas titik Benchmark (BM) referensi pantai dinamakan...", pilihan: ["A. Rover unit", "B. Base Station", "C. Transducer akustik", "D. Altimeter udara"], kunci_jawaban: "B. Base Station" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Komponen unit GNSS Rover yang bergerak di atas kapal survei hidrografi menerima data koreksi instan dari Base Station menggunakan saluran...", pilihan: ["A. Gelombang suara akustik bawah air", "B. Sinyal modem GSM atau gelombang radio UHF", "C. Jaringan kabel serat optik dasar laut", "D. Konduktivitas logam pirit batuan"], kunci_jawaban: "B. Sinyal modem GSM atau gelombang radio UHF" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Saat pelaksanaan batimetri, perangkat GNSS merekam posisi koordinat horizontal (X, Y), sedangkan kedalaman dasar laut (d) direkam oleh...", pilihan: ["A. Antena satelit GNSS secara mandiri", "B. Transducer (Echosounder)", "C. Batang jalon besi", "D. Tabung nivo kotak"], kunci_jawaban: "B. Transducer (Echosounder)" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Apakah fungsi utama dari dilakukannya proses sinkronisasi waktu (timestamp) yang presisi antara unit data GNSS dan transducer?", pilihan: ["A. Menghemat daya konsumsi baterai internal alat", "B. Memastikan nilai kedalaman dasar laut (d) terplot pada posisi koordinat horizontal (X, Y) yang benar pada detik kejadian yang sama", "C. Menghilangkan nilai kesalahan undulasi secara otomatis", "D. Menghitung kecepatan rifting lantai samudera"], kunci_jawaban: "B. Memastikan nilai kedalaman dasar laut (d) terplot pada posisi koordinat horizontal (X, Y) yang benar pada detik kejadian yang sama" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Komponen melingkar berisi gelembung udara pada stang jalon GNSS yang berfungsi memastikan posisi alat tegak lurus vertikal di atas titik ukur dinamakan...", pilihan: ["A. Controller digital", "B. Gelembung Nivo", "C. Transponder akustik", "D. Benchmark pin"], kunci_jawaban: "B. Gelembung Nivo" },
+    { kategori: "Pengertian GNSS", tipe: "pg", pertanyaan: "Hasil pemrosesan akhir koordinat posisi dari metode pengamatan satelit GNSS akan bernilai maksimal jika memenuhi kriteria berikut, yaitu...", pilihan: ["A. Pemilihan warna casing luar antena receiver", "B. Kriteria lokasi pengamatan yang terbuka dari hambatan langit, kualitas alat yang standar, serta kapabilitas pengolah data yang mumpuni", "C. Jumlah personil tim lapangan di atas sepuluh orang", "D. Kedalaman laut di sekitar pantai melebihi 6000 meter"], kunci_jawaban: "B. Kriteria lokasi pengamatan yang terbuka dari hambatan langit, kualitas alat yang standar, serta kapabilitas pengolah data yang mumpuni" },
+    { kategori: "Pengertian GNSS", tipe: "essay", pertanyaan: "Tuliskan secara berurutan dan sistematis prosedur demonstrasi praktis pengukuran koordinat posisi di lapangan menggunakan instrumen GNSS dengan metode RTK (Real-Time Kinematic)!", kunci_jawaban: "Prosedur operasional meliputi langkah berikut: (1) Menyiapkan komponen perangkat dan memasang baterai internal ke dalam unit alat GNSS receiver dan controller, (2) Menyalakan tombol power utama pada unit receiver GNSS serta mengaktifkan layar perangkat controller, (3) Memasang dan memposisikan stang jalon yang telah terintegrasi dengan antena receiver GNSS tepat di atas patok/titik ukur target di lapangan, (4) Mengatur ketegakan tiang jalon secara tegak lurus sempurna dengan menggeser posisi stang hingga posisi gelembung udara pada nivo kotak berada tepat di tengah-tengah lingkaran acuan, dan (5) Membuka menu perekaman pada controller, mematikan parameter error, dan mengeklik tombol rekam untuk menyimpan data posisi horisontal dan tinggi elipsoid (h)." },
+    { kategori: "Pengertian GNSS", tipe: "essay", pertanyaan: "Jelaskan konsep integrasi fungsional dan pengolahan data antara sistem satelit GNSS dan instrumen transducer akustik (echosounder) dalam operasi pemetaan batimetri dasar laut!", kunci_jawaban: "Integrasi dilakukan dengan memasang antena GNSS Rover dan perangkat transducer akustik secara paralel dan terikat kokoh pada lambung kapal survei. Saat kapal bergerak menyusuri garis jalur pemeruman (track lines), antena satelit GNSS merekam posisi koordinat horizontal (X, Y) serta nilai tinggi elipsoid (h) kapal secara kontinu setiap detik. Secara bersamaan, transducer menembakkan pulsa gelombang akustik ke dasar laut untuk mengukur jarak waktu tempuh balik yang dikonversi menjadi kedalaman air (d). Semua data terekam disinkronkan secara presisi menggunakan penanda waktu (timestamp) yang sama. Dalam pengolahan data akhir, nilai kedalaman mentah (d) digabungkan dengan posisi (X, Y) dan dikoreksi terhadap tinggi elipsoid kapal serta parameter tinggi Geoid (N) lokal melalui rumus H = h - N guna menghasilkan nilai elevasi absolut 3D dasar laut terhadap datum referensi vertikal laut rata-rata (MSL) yang akurat." }
+];
+
+let soalAktif = [], indeksSoal = 0, jawabanUser = [];
+
+function initMenu() {
+    const container = document.getElementById('menu-container');
+    container.innerHTML = ''; 
+    const kategoriUnik = [...new Set(databaseSoal.map(s => s.kategori))];
+    kategoriUnik.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-outline';
+        btn.innerText = k;
+        btn.onclick = () => startQuiz(k);
+        container.appendChild(btn);
+    });
+}
+
+function startQuiz(k) {
+    soalAktif = k === 'Semua Topik' ? [...databaseSoal].sort(() => Math.random() - 0.5) : databaseSoal.filter(s => s.kategori === k);
+    indeksSoal = 0; 
+    jawabanUser = new Array(soalAktif.length).fill(""); 
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none'; 
+    document.getElementById('quiz-screen').style.display = 'block';
+    document.getElementById('current-category-text').innerText = k;
+    renderSoal();
+}
+
+function renderSoal() {
+    const s = soalAktif[indeksSoal];
+    document.getElementById('question-counter').innerText = `Soal ${indeksSoal + 1} / ${soalAktif.length}`;
+    document.getElementById('progress-bar').style.width = `${((indeksSoal + 1) / soalAktif.length) * 100}%`;
+    document.getElementById('question-text').innerText = `${indeksSoal + 1}. ${s.pertanyaan}`;
+    
+    const container = document.getElementById('answer-container');
+    container.innerHTML = '';
+
+    if (s.tipe === 'pg') {
+        const div = document.createElement('div');
+        div.className = 'options-list';
+        s.pilihan.forEach(o => {
+            const lbl = document.createElement('label'); 
+            lbl.className = 'option-item' + (jawabanUser[indeksSoal] === o ? ' selected' : '');
+            lbl.innerHTML = `<input type="radio" name="opt" ${jawabanUser[indeksSoal] === o ? 'checked' : ''}> ${o}`;
+            lbl.onclick = () => {
+                jawabanUser[indeksSoal] = o;
+                renderSoal(); 
+            };
+            div.appendChild(lbl);
+        });
+        container.appendChild(div);
+    } else if (s.tipe === 'essay') {
+        const textarea = document.createElement('textarea');
+        textarea.className = 'essay-input';
+        textarea.placeholder = 'Ketik analisis uraian akademik komprehensif Anda di sini...';
+        textarea.value = jawabanUser[indeksSoal];
+        textarea.oninput = (e) => { jawabanUser[indeksSoal] = e.target.value; };
+        container.appendChild(textarea);
+    }
+
+    document.getElementById('btn-prev').style.display = indeksSoal === 0 ? 'none' : 'block';
+    document.getElementById('btn-next').style.display = indeksSoal === soalAktif.length - 1 ? 'none' : 'block';
+    document.getElementById('btn-lihat-hasil').style.display = 'block'; 
+}
+
+function nextQuestion() { if (indeksSoal < soalAktif.length - 1) { indeksSoal++; renderSoal(); } }
+function prevQuestion() { if (indeksSoal > 0) { indeksSoal--; renderSoal(); } }
+
+function showResults() {
+    const belum = jawabanUser.filter(j => j === "").length;
+    if (belum > 0) { if (!confirm(`Masih ada ${belum} soal belum diisi. Tetap selesaikan dan lihat hasil?`)) return; }
+
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    
+    let skorObjektif = 0;
+    let totalObjektif = 0;
+    const rev = document.getElementById('review-container'); rev.innerHTML = '';
+    
+    soalAktif.forEach((s, i) => {
+        const u = jawabanUser[i];
+        const card = document.createElement('div'); card.className = 'review-card';
+        
+        if (s.tipe === 'pg') {
+            totalObjektif++;
+            let isWrong = (u === "") ? true : u.trim().toLowerCase() !== s.kunci_jawaban.trim().toLowerCase();
+            if (isWrong) card.classList.add('wrong-pg');
+            if (!isWrong) skorObjektif++;
+
+            card.innerHTML = `
+                <div>
+                    <span class="review-badge" style="background-color: #e9ecef; color: #495057;">PILIHAN GANDA</span>
+                    <span style="font-weight:bold">${i+1}. ${s.pertanyaan}</span>
+                </div>
+                <div style="font-size:12px; color:#666; margin-top:15px;">Jawaban Anda:</div>
+                <div class="ans-user">${u === "" ? "Tidak diisi" : u} ${isWrong ? '<span style="color:red; font-weight:bold"> (Salah)</span>' : '<span style="color:green; font-weight:bold"> (Benar)</span>'}</div>
+                <div style="font-size:12px; color:#666; margin-top:10px">Kunci Jawaban Acuan:</div>
+                <div class="ans-ref">${s.kunci_jawaban}</div>
+            `;
+        } else if (s.tipe === 'essay') {
+            card.innerHTML = `
+                <div>
+                    <span class="review-badge" style="background-color: #ffc107; color: #000;">ESSAY / URAIAN</span>
+                    <span style="font-weight:bold">${i+1}. ${s.pertanyaan}</span>
+                </div>
+                <div style="font-size:12px; color:#666; margin-top:15px;">Jawaban Uraian Anda:</div>
+                <div class="ans-user" style="white-space: pre-wrap;">${u === "" ? "Tidak diisi" : u}</div>
+                <div style="font-size:12px; color:#666; margin-top:10px; color: #084298; font-weight: bold;">Kunci Jawaban Referensi (Koreksi Mandiri):</div>
+                <div class="ans-ref" style="background-color: #fff3cd; color: #664d03;">${s.kunci_jawaban}</div>
+            `;
+        }
+        rev.appendChild(card);
+    });
+    
+    document.getElementById('score-category-name').innerText = document.getElementById('current-category-text').innerText;
+    document.getElementById('score-text-total').innerText = `${skorObjektif} / ${totalObjektif} Soal Objektif`;
+    window.scrollTo(0,0);
+}
+
+initMenu();
+</script>
+</body>
+</html>
